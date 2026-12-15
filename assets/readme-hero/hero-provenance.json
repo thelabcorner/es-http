@@ -1,0 +1,96 @@
+{
+  "repo": "es-http",
+  "title": "ESHTTP",
+  "subtitle": "Request. Response. Transport.",
+  "description": "A pair of curved transport rails carries request and response packets between endpoints.",
+  "versions": {
+    "sieve": "15ce4ab6d9b5021e63f156a1c1683f36158a179f",
+    "phasor": "00c45d604b15c9178000f2b9d264e4b5a2deba2d"
+  },
+  "viewBox": [
+    0,
+    0,
+    1200,
+    400
+  ],
+  "duration": 8000,
+  "fps": 16,
+  "svgSha256": "3d2278fd05f02fb787e8efdbd7c8b4681a05add8fd6519aa07563c21932057fb",
+  "stillSha256": "c7e0bf55e14b03790112b1d97c37066c43a0d3802073985ed1a35a96349bfcee",
+  "sieveReport": {
+    "strategy": "dyadic",
+    "objective": "playback",
+    "width": 216,
+    "height": 156,
+    "columns": 216,
+    "rows": 156,
+    "cells": 33696,
+    "intervals": 128,
+    "sampleCount": 4346784,
+    "durationMs": 8000,
+    "fps": 16,
+    "bytes": 426534,
+    "staticCells": 31801,
+    "dynamicCells": 1895,
+    "changedCells": 10942,
+    "loopSeamCells": 0,
+    "cohorts": 1269,
+    "tracks": 254,
+    "paths": 255,
+    "geometryCopies": 12433,
+    "selectionScore": 1466918,
+    "candidateBytes": {
+      "frames": 780307,
+      "cohorts": 447619,
+      "intervals": 417112,
+      "dyadic": 426534,
+      "hybrid": 426534
+    },
+    "candidateMetrics": {
+      "frames": {
+        "bytes": 780307,
+        "tracks": 1,
+        "paths": 2,
+        "geometryCopies": 27547,
+        "score": 3125324,
+        "peakVisibleTracks": 1
+      },
+      "cohorts": {
+        "bytes": 447619,
+        "tracks": 1269,
+        "paths": 1270,
+        "geometryCopies": 1895,
+        "score": 5645443
+      },
+      "intervals": {
+        "bytes": 417112,
+        "tracks": 1030,
+        "paths": 1031,
+        "geometryCopies": 5612,
+        "score": 4635992,
+        "peakVisibleTracks": 66
+      },
+      "dyadic": {
+        "bytes": 426534,
+        "tracks": 254,
+        "paths": 255,
+        "geometryCopies": 12433,
+        "score": 1466918,
+        "peakVisibleTracks": 7
+      },
+      "hybrid": {
+        "bytes": 426534,
+        "tracks": 254,
+        "paths": 255,
+        "geometryCopies": 12433,
+        "score": 1466918,
+        "peakVisibleTracks": 7
+      }
+    },
+    "skippedCandidates": [],
+    "skipReasons": {},
+    "frameError": "zero at sampled grid states",
+    "continuousError": "not certified"
+  },
+  "phasorReport": null
+}

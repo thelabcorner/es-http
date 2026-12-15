@@ -1,6 +1,11 @@
 <div align="center">
 
-# ES-HTTP: HTTP client for Adobe ExtendScript (ES3)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme-hero/hero-still.svg">
+  <img src="assets/readme-hero/hero.svg" alt="ESHTTP. Request. Response. Transport. A pair of curved transport rails carries request and response packets between endpoints." width="100%">
+</picture>
+
+HTTP client for Adobe ExtendScript (ES3)
 
 ## ExtendScript HTTP = E.S.HTTP
 
