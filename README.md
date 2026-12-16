@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme-hero/hero-still.svg">
-  <img src="assets/readme-hero/hero.svg" alt="ESHTTP. Request. Response. Transport. A pair of curved transport rails carries request and response packets between endpoints." width="100%">
+  <img src="assets/readme-hero/hero.svg" alt="ESHTTP. Request. Response. Transport. A request leaves the host, a response returns with a bounded body preview, and the complete asset becomes visible after receipt. The source artwork is not modified by HTTP." width="100%">
 </picture>
 
 HTTP client for Adobe ExtendScript (ES3)
