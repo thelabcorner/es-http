@@ -41,7 +41,7 @@
  *  D3  stringify: toJSON/Date — ESON/json2 call value.toJSON() (Date ->
  *      ISO string); eshttp's contract domain is Object/Array/string/number/
  *      boolean/null with no toJSON hook, so Date/boxed-with-toJSON serialize
- *      per their own shape (Date -> {}).
+ *      per their own shape (Date -> {}). Boxed primitives remain own-property objects; ESON 1.4 unwraps them.
  *  D4  stringify: root undefined/function — ESON/json2 return undefined
  *      (not JSON); eshttp returns the JSON text "null" (never-throw +
  *      always-a-string posture).
@@ -60,10 +60,10 @@
  * ==========================================================================*/
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import * as esonCore from '../../../eson/dist/eson-core.esm.mjs';
-import * as fx from './eson-fixtures.mjs';
+
 import { loadCore } from '../load-core.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -100,6 +100,7 @@ function bundleFixtures() {
     { stdio: 'inherit' });
 }
 bundleFixtures();
+const fx = await import(pathToFileURL(FIXTURES_OUT).href);
 
 // ---- eshttp core (subject) — same loader the main harness uses ------------
 // Retargeted (T4): the subject is the TS core (dist/eshttp-core.esm.mjs via
@@ -246,7 +247,8 @@ for (const d of depthCases) {
 // 5. stringify: eson value corpus (values + root specials)
 // ===========================================================================
 console.log('[5] stringify: value corpus');
-const KNOWN_DOC = { cyclic: 'D2', cyclicArray: 'D2', customToJSON: 'D3', date: 'D3', invalidDate: 'D3' };
+const BOXED_EXPECTED = {boxedString:'{"0":"a","1":"b"}',boxedNumber:'{}',boxedBoolean:'{}'};
+const KNOWN_DOC = {boxedString:'D3',boxedNumber:'D3',boxedBoolean:'D3', cyclic: 'D2', cyclicArray: 'D2', customToJSON: 'D3', date: 'D3', invalidDate: 'D3' };
 const docsObserved = {};
 
 function recordDoc(id, label, detail) {
@@ -280,6 +282,7 @@ for (const vf of fx.makeValues()) {
     ok(eOut === vf.expected, 'stringify.' + name + '.oracleExpected',
       'eson=' + JSON.stringify(eOut) + ' expected=' + JSON.stringify(vf.expected));
   }
+  if (Object.prototype.hasOwnProperty.call(BOXED_EXPECTED,name)) ok(hOut===BOXED_EXPECTED[name], 'stringify.'+name+'.documentedShape');
   if (eOut === hOut) {
     ok(true, 'stringify.' + name + '.byteParity');
   } else if (KNOWN_DOC[name]) {
@@ -439,6 +442,7 @@ console.log('[10] round-trip lane parity');
 for (const vf of fx.makeValues()) {
   const name = vf.name;
   if (vf.note && vf.note.indexOf('throw') >= 0) continue;                      // cycles (D2)
+  if (Object.prototype.hasOwnProperty.call(BOXED_EXPECTED,name)) { ok(deepEqual(eshttpParse(eshttpStringify(vf.value)),JSON.parse(BOXED_EXPECTED[name])), 'roundtrip.'+name+'.documentedShape'); continue; }
   if (name === 'customToJSON' || name === 'date' || name === 'invalidDate') continue; // D3
   const eOut = esonStringify(vf.value);
   const hOut = eshttpStringify(vf.value);

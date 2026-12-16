@@ -29,13 +29,13 @@ for (const arch of ['x64', 'x86']) {
   validateManifest(manifest, `eshttp ${arch}`);
 
   assert.equal(manifest.version, 2, `${arch}: manifest version`);
-  assert.equal(manifest.composer.version, '0.5.0', `${arch}: composer pin`);
-  assert.deepEqual(manifest.entries, [{ id: 'eshttp', range: '=1.2.0' }], `${arch}: stable root`);
+  assert.equal(manifest.composer.version, '0.5.1', `${arch}: composer pin`);
+  assert.deepEqual(manifest.entries, [{ id: 'eshttp', range: '=1.2.1' }], `${arch}: stable root`);
   assert.deepEqual(manifest.libraries.map((lib) => lib.id), ['esb64', 'eson', 'eshttp'], `${arch}: dependency-first closure`);
-  assert.equal(manifest.libraries[0].version, '1.3.0', `${arch}: ESB64 identity`);
-  assert.equal(manifest.libraries[1].version, '1.3.0', `${arch}: ESON identity`);
-  assert.deepEqual(manifest.libraries[1].requires, [{ id: 'esb64', range: '^1.3.0', optional: false }]);
-  assert.deepEqual(manifest.libraries[2].requires, [{ id: 'eson', range: '^1.3.0', optional: false }]);
+  assert.equal(manifest.libraries[0].version, '1.4.0', `${arch}: ESB64 identity`);
+  assert.equal(manifest.libraries[1].version, '1.4.1', `${arch}: ESON identity`);
+  assert.deepEqual(manifest.libraries[1].requires, [{ id: 'esb64', range: '^1.4.0', optional: false }]);
+  assert.deepEqual(manifest.libraries[2].requires, [{ id: 'eson', range: '^1.4.1', optional: false }]);
   assert.match(manifest.libraries[0].provenance.commit, /^[0-9a-f]{40}$/i, `${arch}: ESB64 commit provenance`);
   assert.match(manifest.libraries[1].provenance.commit, /^[0-9a-f]{40}$/i, `${arch}: ESON commit provenance`);
   assert.match(manifest.libraries[2].provenance.commit, /^[0-9a-f]{40}$/i, `${arch}: ESHTTP commit provenance`);
@@ -46,9 +46,8 @@ for (const arch of ['x64', 'x86']) {
   assert.equal(manifest.libraries[2].provenance.commit, eshttpCommit,
     `${arch}: ESHTTP provenance matches exact source commit`);
   assert.deepEqual(manifest.libraries.map((lib) => lib.activation.global), ['ESB64', 'ESON', 'eshttp']);
-  assert.deepEqual(manifest.libraries[0].activation.contract.map((row) => row.name),
-    ['atob', 'btoa', 'utf8Decode', 'utf8Encode']);
-  assert.deepEqual(manifest.libraries[1].activation.contract.map((row) => row.name), ['parse', 'stringify']);
+  assert.deepEqual(manifest.libraries[0], esonDependencyManifest.libraries[0]);
+  assert.deepEqual(manifest.libraries[1], esonDependencyManifest.libraries[1]);
   assert.deepEqual(manifest.libraries[2].activation.contract.map((row) => row.name),
     ['configure', 'get', 'json', 'request']);
   assert.match(Buffer.from(manifest.libraries[1].artifact.b64, 'base64').toString('utf8'), /owned:\s*false/,
@@ -77,7 +76,7 @@ for (const arch of ['x64', 'x86']) {
   assert.equal(manifest.payloads.find((p) => p.name === (arch === 'x86' ? 'eshttp-cli-x86' : 'eshttp-cli')).sha256.length, 64);
   assert.equal(manifest.payloads.find((p) => p.name === `eshttp-ipc-${arch}`).sha256.length, 64);
   const payloadFiles = new Map([
-    ['ESONJson', join(ROOT, '..', 'eson', 'native', 'build', 'ESONJson.dll')],
+    ['ESONJson', join(ROOT, '..', 'eson', 'dist', 'ESONJson.dll')],
     [arch === 'x86' ? 'eshttp-cli-x86' : 'eshttp-cli', join(ROOT, 'native', arch === 'x86' ? 'eshttp-cli-x86.exe' : 'eshttp-cli.exe')],
     [`eshttp-ipc-${arch}`, join(ROOT, 'native', `eshttp-ipc-${arch}.dll`)]
   ]);
@@ -97,8 +96,8 @@ for (const arch of ['x64', 'x86']) {
   assert.equal(bundle.split('var ESPACK = (function () {').length - 1, 1, `${arch}: single ESPAK loader`);
   assert.equal(bundle.includes('var ESON_ACCEL_BUNDLE=""'), true, `${arch}: no ad-hoc ESON bundle data`);
   assert.equal(bundle.includes('var ESB64_ACCEL_BUNDLE=""'), true, `${arch}: no ad-hoc ESB64 bundle data`);
-  assert.equal(bundle.indexOf('ESPACK library esb64@1.3.0') < bundle.indexOf('ESPACK library eson@1.3.0'), true);
-  assert.equal(bundle.indexOf('ESPACK library eson@1.3.0') < bundle.indexOf('ESPACK library eshttp@1.2.0'), true);
+  assert.equal(bundle.indexOf('ESPACK library esb64@1.4.0') < bundle.indexOf('ESPACK library eson@1.4.1'), true);
+  assert.equal(bundle.indexOf('ESPACK library eson@1.4.1') < bundle.indexOf('ESPACK library eshttp@1.2.1'), true);
 }
 
 console.log('[manifest-v2] PASS x64+x86 identity, provenance, capabilities, ordering, and dedup/control-plane assertions');

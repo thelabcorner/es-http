@@ -15,8 +15,9 @@ const probe = join(probeDir, 'probe.jsx');
 const bundlePath = BUNDLE.replace(/\\/g, '/').replace(/"/g, '\\"');
 
 writeFileSync(probe, [
-  '#target illustrator',
   '(function () {',
+  'var g=$.global,names=["eshttp","ESON","ESB64","ESPAK","ESPACK","__ESPAK_LIBRARIES__","JSON","atob","btoa"],saved=[],i;for(i=0;i<names.length;i++)saved[i]=[Object.prototype.hasOwnProperty.call(g,names[i]),g[names[i]]];var folders=ExternalObject.searchFolders;',
+  'try{',
   '  $.global["eshttp"] = null;',
   '  $.global["ESON"] = null;',
   '  $.global["ESB64"] = null;',
@@ -31,7 +32,7 @@ writeFileSync(probe, [
   '    var J = $.global["ESON"];',
   '    var H = $.global["eshttp"];',
   '    check("root globals", !!P && !!B && !!J && !!H);',
-  '    check("single control plane", P.version === "0.5.0" && P.config && P.config.bundleName === "eshttp");',
+  '    check("single control plane", P.version === "0.5.1" && P.config.accel.version === "3" && P.config && P.config.bundleName === "eshttp");',
   '    var libs = typeof P.libraryList === "function" ? P.libraryList() : [];',
   '    check("dependency-first closure", libs.length === 3 && libs[0].id === "esb64" && libs[1].id === "eson" && libs[2].id === "eshttp");',
   '    check("ESB64 activated", typeof B.atob === "function" && typeof B.btoa === "function");',
@@ -46,12 +47,13 @@ writeFileSync(probe, [
   '    out.ok = true;',
   '  } catch (error) { out.error = String(error); }',
   '  return out.toSource();',
+  '}finally{try{if(g.ESON&&g.ESON!==saved[1][1])g.ESON.disableNativeGate();}catch(e){}ExternalObject.searchFolders=folders;for(i=names.length-1;i>=0;i--){try{if(saved[i][0])g[names[i]]=saved[i][1];else delete g[names[i]];}catch(e){}}}',
   '}());'
 ].join('\n'), 'utf8');
 
 const COM = createComToolRunner();
 try {
-  const result = await COM.run(['eval', '--file', probe, '--launch'], { timeoutMs: 240000 });
+  const result = await COM.run(['eval', '--file', probe], { timeoutMs: 240000 });
   if (!result.ok) throw new Error(JSON.stringify(result.error || result));
   const text = String(result.result);
   assert.match(text, /ok:true/);

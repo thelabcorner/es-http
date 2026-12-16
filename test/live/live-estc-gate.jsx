@@ -11,6 +11,8 @@
 //      verify status/body (parsed JSON) — the same path a caller would use.
 #target illustrator
 (function () {
+    var g=$.global,names=["eshttp","__eshttp_native_v1","ESON","ESB64","ESPAK","ESPACK","__ESPAK_LIBRARIES__","JSON","atob","btoa"],saved=[],i;for(i=0;i<names.length;i++)saved[i]=[Object.prototype.hasOwnProperty.call(g,names[i]),g[names[i]]];var folders=ExternalObject.searchFolders;
+    try{
     var RESULT = "__RESULT__";
     var ARTIFACT = "__ARTIFACT__";
     var BASE = "__BASE_URL__";
@@ -115,4 +117,5 @@
     writeOut();
     return "OK|" + (out.selftest && out.selftest.pass ? "selftest" : "noselftest") +
         "|" + (out.local ? (out.local.status + "/" + (out.local.path || "-")) : "no-local");
+}finally{try{if(g.ESON&&g.ESON!==saved[2][1])g.ESON.disableNativeGate();}catch(e){}ExternalObject.searchFolders=folders;for(i=names.length-1;i>=0;i--){try{if(saved[i][0])g[names[i]]=saved[i][1];else delete g[names[i]];}catch(e){}}}
 })();

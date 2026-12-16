@@ -51,7 +51,9 @@ var ESTC_CONFIG = './extendscript.estc.config.mjs';
 // Pinned sibling artifacts (current ESTC-built ESB64 runtime + accelerator).
 var ESB64_RUNTIME = join(ROOT, '..', 'esb64', 'dist', 'vendor-esb64-runtime.js');
 var ESB64_NATIVE_DLL = join(ROOT, '..', 'esb64', 'native', 'bin', 'ESB64Native.dll');
-var ESB64_ACCEL_VERSION = '2';
+var ESB64_MANIFEST=JSON.parse(readFileSync(join(ROOT,'..','esb64','dist','ESB64.manifest.json'),'utf8'));
+var ESB64_ACCEL_VERSION=ESB64_MANIFEST.accel.version;
+var ESPACK_VERSION=JSON.parse(readFileSync(join(ROOT,'..','espack','package.json'),'utf8')).version;
 
 function findEsbuild() {
   if (process.env.ESBUILD_PATH && existsSync(process.env.ESBUILD_PATH)) return process.env.ESBUILD_PATH;
@@ -395,8 +397,8 @@ function buildManifestV2Accel(arch, cliExe, ipcDll, banner) {
   var manifestName = '.eshttp-' + arch + '.manifest.json';
   var scratchBundle = join(DIST, '.eshttp-' + arch + '-scratch.jsx');
   var missing = [];
-  if (esb64Package.version !== '1.3.0' || esonPackage.version !== '1.3.0' || ESHTTP_VERSION !== '1.2.0') {
-    throw new Error('[eshttp-build] expected ESB64 1.3.0 -> ESON 1.3.0 -> ESHTTP 1.2.0; found ' +
+  if (esb64Package.version !== '1.4.0' || esonPackage.version !== '1.4.1' || ESPACK_VERSION !== '0.5.1' || ESHTTP_VERSION !== '1.2.1') {
+    throw new Error('[eshttp-build] expected ESB64 1.4.0 -> ESON 1.4.1 -> ESHTTP 1.2.1; found ' +
       esb64Package.version + ' -> ' + esonPackage.version + ' -> ' + ESHTTP_VERSION);
   }
   if (!existsSync(espackBuildPath)) { missing.push('espack-build.mjs (sibling espack repo)'); }
@@ -433,14 +435,13 @@ function buildManifestV2Accel(arch, cliExe, ipcDll, banner) {
     throw new Error('[eshttp-build] could not resolve exact ESHTTP Git commit provenance');
   }
 
-  var esb64 = buildLibrary('esb64', esb64Package.version, 'ESB64', esb64Facade,
-    [{ name: 'atob', type: 'function' }, { name: 'btoa', type: 'function' },
-      { name: 'utf8Decode', type: 'function' }, { name: 'utf8Encode', type: 'function' }], [],
-    dependencyProvenance('esb64'));
-  var eson = buildLibrary('eson', esonPackage.version, 'ESON', esonFacade,
-    [{ name: 'parse', type: 'function' }, { name: 'stringify', type: 'function' }],
-    [{ id: 'esb64', range: '^' + esb64Package.version }],
-    dependencyProvenance('eson'));
+  var esb64 = esonManifest.libraries.find(l=>l.id==='esb64');
+  var eson = esonManifest.libraries.find(l=>l.id==='eson');
+  if(!esb64 || !eson || esb64.version!==esb64Package.version || eson.version!==esonPackage.version ||
+    JSON.stringify(esb64)!==JSON.stringify(ESB64_MANIFEST.libraries.find(l=>l.id==='esb64')) ||
+    !Buffer.from(esb64.artifact.b64,'base64').equals(readFileSync(esb64Facade)) ||
+    !Buffer.from(eson.artifact.b64,'base64').equals(readFileSync(esonFacade))) throw Error('Canonical dependency manifest mismatch');
+  dependencyProvenance('esb64'); dependencyProvenance('eson');
   // The stand-alone facade carries fallback sibling bundles as string literals
   // for non-composed use. Strip only those data literals from the composed
   // library; v2 dependencies provide the actual ESON/ESB64 facades.
@@ -462,6 +463,7 @@ function buildManifestV2Accel(arch, cliExe, ipcDll, banner) {
     accel: ESB64_NATIVE_DLL, accelVersion: ESB64_ACCEL_VERSION, manifestOut: payloadManifest, quiet: true });
   var payloads = JSON.parse(readFileSync(payloadManifest, 'utf8')).payloads;
   var pinnedAccel = accelFromCurrentDll();
+  if(!accelMatches(ESB64_MANIFEST.accel,pinnedAccel))throw Error('ESB64 DLL/manifest mismatch');
   if (!accelMatches(esonManifest.accel, pinnedAccel)) {
     throw new Error('[eshttp-build] ESON manifest accelerator differs from the pinned ESB64Native build');
   }
@@ -471,7 +473,7 @@ function buildManifestV2Accel(arch, cliExe, ipcDll, banner) {
   var sourceManifest = {
     format: 'espack-manifest', version: 2, bundleName: 'eshttp', cacheDir: '', chunkSize: 24576,
     accel: accelFromCurrentDll(), payloads: payloads,
-    composer: { name: 'espack', version: '0.5.0' }, libraries: [esb64, eson, eshttp],
+    composer: { name: 'espack', version: ESPACK_VERSION }, libraries: [esb64, eson, eshttp],
     entries: [{ id: 'eshttp', range: '=' + ESHTTP_VERSION }],
     capabilities: [
         { id: 'eshttp.cli.file', provider: 'eshttp', mode: 'required', payloads: [arch === 'x86' ? 'eshttp-cli-x86' : 'eshttp-cli'], accel: null },
@@ -598,10 +600,10 @@ console.log('[eshttp-build] retired dist/eshttp.accel.jsx (4-payload monolith) -
 // 7. MERGE-SPEC accel composition (ONE loader, ONE shared accelerator,
 //    N payloads FLAT) with the pinned current ESB64 runtime + accelerator.
 buildManifestV2Accel('x64', join(ROOT, 'native', 'eshttp-cli.exe'), join(ROOT, 'native', 'eshttp-ipc-x64.dll'),
-  '// eshttp.accel-x64.jsx - ESPACK 0.5 manifest-v2 composition: ESB64 1.3.0 -> ESON 1.3.0 -> ESHTTP ' + ESHTTP_VERSION + '.\n');
+  '// eshttp.accel-x64.jsx - ESPACK 0.5 manifest-v2 composition: ESB64 1.4.0 -> ESON 1.4.1 -> ESHTTP ' + ESHTTP_VERSION + '.\n');
 
 buildManifestV2Accel('x86', join(ROOT, 'native', 'eshttp-cli-x86.exe'), join(ROOT, 'native', 'eshttp-ipc-x86.dll'),
-  '// eshttp.accel-x86.jsx - ESPACK 0.5 manifest-v2 composition: ESB64 1.3.0 -> ESON 1.3.0 -> ESHTTP ' + ESHTTP_VERSION + '.\n');
+  '// eshttp.accel-x86.jsx - ESPACK 0.5 manifest-v2 composition: ESB64 1.4.0 -> ESON 1.4.1 -> ESHTTP ' + ESHTTP_VERSION + '.\n');
 
 // 8. ESTC static gate on every shipped JSX artifact (audited outputs +
 //    per-bitness accels).

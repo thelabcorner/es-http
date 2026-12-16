@@ -67,7 +67,7 @@ ensureStagedCliWorker();
 
 let com = null;
 try {
-    com = await openIllustratorComTool({ launch: true, leaseTtlMs: 600000 });
+    com = await openIllustratorComTool({ launch: false, leaseTtlMs: 600000 });
 } catch (e) {
     fail('COMTool session unavailable: ' + (e && e.message ? e.message : e));
 }

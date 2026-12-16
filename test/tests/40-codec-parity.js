@@ -262,20 +262,16 @@ module.exports = function (suite, env) {
     // G7 — utf8Decode is the WHATWG decoder (error grouping)
     // =====================================================================
     suite.test("Q5 G7 utf8Decode rejects overlong / surrogate / out-of-range forms", function () {
-        // byte strings -> expected decode (WHATWG, hardcoded: Node's ICU
-        // TextDecoder groups errors differently)
+        // WHATWG replacement semantics: reprocess the offending continuation byte.
         const cases = [
             ["\u00c0\u0080", "\ufffd\ufffd", "overlong NUL (C0 80)"],
             ["\u00c1\u0081", "\ufffd\ufffd", "overlong (C1 81)"],
-            // E0 80: 80 is below E0's raised lower bound (A0), so the sequence
-            // errors there and the trailing 80 is a stray continuation — TWO
-            // U+FFFD, not three (WHATWG error grouping, verified vs ESB64).
-            ["\u00e0\u0080\u0080", "\ufffd\ufffd", "overlong 3-byte (E0 80 80)"],
-            ["\u00f0\u0080\u0080\u0080", "\ufffd\ufffd\ufffd", "overlong 4-byte"],
-            ["\u00e0\u009f\u00bf", "\ufffd\ufffd", "E0 lower bound (9F < A0)"],
-            ["\u00ed\u00a0\u0080", "\ufffd\ufffd", "surrogate-encoded (ED A0 80)"],
-            ["\u00ed\u00bf\u00bf", "\ufffd\ufffd", "ED upper bound (BF > 9F)"],
-            ["\u00f4\u0090\u0080\u0080", "\ufffd\ufffd\ufffd", "> U+10FFFF (F4 90 …)"],
+            ["\u00e0\u0080\u0080", "\ufffd\ufffd\ufffd", "overlong 3-byte (E0 80 80)"],
+            ["\u00f0\u0080\u0080\u0080", "\ufffd\ufffd\ufffd\ufffd", "overlong 4-byte"],
+            ["\u00e0\u009f\u00bf", "\ufffd\ufffd\ufffd", "E0 lower bound (9F < A0)"],
+            ["\u00ed\u00a0\u0080", "\ufffd\ufffd\ufffd", "surrogate-encoded (ED A0 80)"],
+            ["\u00ed\u00bf\u00bf", "\ufffd\ufffd\ufffd", "ED upper bound (BF > 9F)"],
+            ["\u00f4\u0090\u0080\u0080", "\ufffd\ufffd\ufffd\ufffd", "> U+10FFFF (F4 90 …)"],
             ["\u00f5\u0080\u0080\u0080", "\ufffd\ufffd\ufffd\ufffd", "F5 start byte"],
             ["\u00ff\u00fe", "\ufffd\ufffd", "FF FE"],
             ["\u0080", "\ufffd", "stray continuation"],
